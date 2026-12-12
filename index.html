@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA AI V3 — التجربة السينمائية التفاعلية | جامعة القدس المفتوحة</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/cinematic.css">
+  <link rel="stylesheet" href="css/v3-cinema.css">
+  <link rel="stylesheet" href="css/liquid-glass.css">
+  <link rel="stylesheet" href="css/v3-phase2.css">
+  <link rel="stylesheet" href="css/v3-workflow-engine.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div id="presentation-viewport">
+    <div id="stage-shell" class="v3-cinema-mode">
+      <canvas id="particles-canvas" width="1920" height="1080"></canvas>
+
+      <!-- Auto-Hiding V3 Cinema Top Pill (for Scenes 01-03 & Bridge) -->
+      <div id="v3-top-pill">
+        <div class="v3-pill-badge">
+          <img src="assets/images/qu-logo.png" alt="جامعة القدس المفتوحة">
+          <span class="v3-kicker-text" id="v3-kicker">SCENE 01 · OFFICIAL OPENING</span>
+          <span style="opacity:0.35;">|</span>
+          <span class="v3-scene-name" id="v3-scene-name">NOVA AI — الافتتاحية الرسمية</span>
+        </div>
+        <div class="v3-pill-badge">
+          <span class="scene-counter" id="v3-counter" style="min-width:auto;">01 / 20</span>
+        </div>
+      </div>
+
+      <!-- Preserved V2 Header (for Scenes 04-20) -->
+      <header id="hud-header">
+        <div class="hud-brand">
+          <img class="hud-uni-logo" src="assets/images/qu-logo.png" alt="جامعة القدس المفتوحة">
+          <div class="brand-wordmark">NOVA <b>AI</b></div>
+          <div class="hud-divider"></div>
+          <div class="hud-scene-meta">
+            <div class="hud-kicker" id="hud-kicker">SCENE 04</div>
+            <div class="hud-subtitle" id="hud-subtitle"></div>
+          </div>
+        </div>
+        <div class="hud-status-group">
+          <div class="mode-pill"><span class="pulse-dot"></span><span id="mode-label">العرض الموجه</span></div>
+          <div class="timer-badge" id="presenter-timer">00:00</div>
+        </div>
+      </header>
+
+      <!-- Main Scene Stage -->
+      <main id="scene-viewport">
+        <!-- Real Optical Magnifying Lens -->
+        <div id="optical-lens" aria-hidden="true">
+          <div class="optical-dial"></div>
+          <div class="optical-clip"></div>
+          <div class="optical-glare"></div>
+          <div class="optical-crosshair"></div>
+          <div class="optical-ring"></div>
+          <div class="optical-badge"></div>
+          <div class="optical-mag-tag">2.1× OPTICAL</div>
+        </div>
+      </main>
+
+      <!-- Auto-Hiding Liquid Glass V3 Presenter Dock (Scenes 01–14) -->
+      <nav id="v3-dock" aria-label="أدوات التنقل والتحكم السينمائية">
+        <button type="button" class="lg-dock-btn" id="v3-prev" title="السابق (ArrowRight)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>السابق</span>
+        </button>
+
+        <div class="v3-progress-cluster" id="v3-progress-cluster" title="التقدم في المشاهد الـ 20 (انقر لاختيار مشهد مباشر)">
+          <div class="v3-scene-prog-meta">
+            <span class="v3-scene-badge" id="v3-scene-badge">01 / 20</span>
+            <div class="v3-scene-track"><div class="v3-scene-fill" id="v3-scene-fill"></div></div>
+          </div>
+          <div class="v3-beat-subbar" id="v3-beat-pills"></div>
+
+          <div id="v3-progress-popover" role="dialog" aria-label="اختيار مشهد سريع">
+            <div class="v3-pop-title">
+              <span>خريطة التقدم (20 مشهداً)</span>
+              <span id="v3-pop-current-title" style="color:var(--text-primary);font-size:12px;">01 · الافتتاحية</span>
+            </div>
+            <div class="v3-pop-grid" id="v3-pop-grid"></div>
+          </div>
+        </div>
+
+        <button type="button" class="primary-btn lg-dock-btn" id="v3-next" title="التالي (ArrowLeft / Space)">
+          <span class="v3-btn-text">التالي</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="dock-sep"></span>
+        <button type="button" class="lg-dock-btn lg-dock-icon" id="v3-manual-lens" data-persistent="true" title="عدسة التكبير البصرية اليدوية (Z)" aria-label="عدسة التكبير البصرية اليدوية">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button type="button" class="lg-dock-btn" id="v3-presenter-mode" data-persistent="true" title="تبديل وضع المتحدث / الجمهور (P)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          <span class="v3-btn-text">المتحدث</span>
+        </button>
+        <button type="button" class="lg-dock-btn lg-dock-icon" id="v3-sidebar-btn" data-persistent="true" title="إظهار / إخفاء الشريط الجانبي (B)" aria-label="إظهار أو إخفاء الشريط الجانبي">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+        </button>
+        <button type="button" class="lg-dock-btn lg-dock-icon" id="v3-full" title="ملء الشاشة (F)" aria-label="ملء الشاشة">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+        </button>
+      </nav>
+
+      <!-- Hidden auxiliary sync buttons kept cleanly out of dock clutter -->
+      <div style="display:none;">
+        <button type="button" id="v3-lens-mag"></button>
+        <button type="button" id="v3-notes"></button>
+        <button type="button" id="v3-overview"></button>
+        <button type="button" id="v3-perf"></button>
+      </div>
+
+      <!-- Collapsible Liquid Glass Sidebar with Animated Arrow (Secondary Tools) -->
+      <aside id="v3-sidebar" aria-label="أدوات العرض والاستكشاف الجانبية">
+        <div class="lg-sidebar-head">
+          <span class="lg-sidebar-brand">أدوات العرض · NOVA AI</span>
+          <button type="button" id="v3-sidebar-arrow" aria-expanded="false" title="توسيع الشريط الجانبي">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="lg-sidebar-list" id="v3-sidebar-list">
+          <div class="lg-sidebar-section-label">التنقل والبنية</div>
+          <button type="button" class="lg-sidebar-item" id="sb-overview" data-tooltip="خريطة المشاهد (M)">
+            <span class="lg-sidebar-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+            <span class="lg-sidebar-label">خريطة المشاهد (M)</span>
+          </button>
+          <button type="button" class="lg-sidebar-item" id="sb-arch" data-persistent="true" data-tooltip="المعمارية ثلاثية الأبعاد (08)">
+            <span class="lg-sidebar-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></span>
+            <span class="lg-sidebar-label">المعمارية ثلاثية الأبعاد (08)</span>
+          </button>
+          <button type="button" class="lg-sidebar-item" id="sb-notes" data-persistent="true" data-tooltip="ملاحظات المتحدث (N)">
+            <span class="lg-sidebar-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg></span>
+            <span class="lg-sidebar-label">ملاحظات المتحدث (N)</span>
+          </button>
+          <div class="lg-sidebar-divider"></div>
+          <div class="lg-sidebar-section-label">أدوات الاستكشاف والعرض</div>
+          <button type="button" class="lg-sidebar-item" id="sb-lens" data-persistent="true" data-tooltip="عدسة الاستكشاف (Z)">
+            <span class="lg-sidebar-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <span class="lg-sidebar-label">عدسة الاستكشاف (Z)</span>
+          </button>
+          <button type="button" class="lg-sidebar-item" id="sb-mag" data-tooltip="قوة التكبير البصري">
+            <span class="lg-sidebar-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg></span>
+            <span class="lg-sidebar-label">قوة التكبير البصري</span>
+          </button>
+          <button type="button" class="lg-sidebar-item" id="sb-replay" data-tooltip="إعادة المشهد (R)">
+            <span class="lg-sidebar-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span>
+            <span class="lg-sidebar-label">إعادة المشهد (R)</span>
+          </button>
+          <button type="button" class="lg-sidebar-item" id="sb-sound" data-persistent="true" data-tooltip="الصوت التفاعلي">
+            <span class="lg-sidebar-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></span>
+            <span class="lg-sidebar-label">الصوت التفاعلي</span>
+          </button>
+          <button type="button" class="lg-sidebar-item" id="sb-perf" data-persistent="true" data-tooltip="وضع الأداء الخفيف">
+            <span class="lg-sidebar-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+            <span class="lg-sidebar-label">وضع الأداء الخفيف</span>
+          </button>
+          <button type="button" class="lg-sidebar-item" id="sb-full" data-tooltip="ملء الشاشة (F)">
+            <span class="lg-sidebar-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg></span>
+            <span class="lg-sidebar-label">ملء الشاشة (F)</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Preserved V2 Footer (for Scenes 04-20) -->
+      <footer id="hud-footer">
+        <div class="footer-nav">
+          <button type="button" id="btn-prev">السابق</button>
+          <span class="scene-counter" id="scene-counter">01 / 20</span>
+          <button type="button" class="primary-btn" id="btn-next">التالي ←</button>
+        </div>
+        <div class="scene-dots" id="scene-dots"></div>
+        <div class="footer-tools">
+          <button type="button" class="tool-btn" id="btn-arch">⌖ المعمارية</button>
+          <button type="button" class="tool-btn" id="btn-mode-toggle">🧭 وضع موجه</button>
+          <button type="button" class="tool-btn" id="btn-notes">📝 الملاحظات</button>
+          <button type="button" class="tool-btn" id="btn-overview">☷ المشاهد</button>
+          <button type="button" class="tool-btn" id="btn-replay">↻ إعادة</button>
+          <button type="button" class="tool-btn" id="btn-sound">🔇 صامت</button>
+          <button type="button" class="tool-btn" id="btn-hide-hud">👁 إخفاء</button>
+          <button type="button" class="tool-btn" id="btn-full">⛶</button>
+        </div>
+        <div id="progress-track"><div id="progress-bar"></div></div>
+      </footer>
+
+      <button type="button" id="hud-restore-pill">👁 إظهار أشرطة العرض</button>
+
+      <!-- Speaker Notes Drawer -->
+      <aside id="notes-drawer" aria-label="ملاحظات المتحدث">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-subtle);padding-bottom:10px;">
+          <div>
+            <strong style="color:var(--cyan-bright);font-size:19px;" id="notes-scene-title">ملاحظات المتحدث</strong>
+            <div style="font-size:13px;color:var(--turquoise);" id="notes-time"></div>
+          </div>
+          <button type="button" id="close-notes" style="padding:5px 12px;">✕</button>
+        </div>
+        <div class="notes-meta-box" id="notes-summary"></div>
+        <div class="notes-body" id="notes-paragraphs"></div>
+      </aside>
+
+      <!-- Scene Overview Modal (M) -->
+      <div class="modal-overlay" id="overview-modal" role="dialog" aria-modal="true">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3>خريطة مشاهد العرض التفاعلي (20 مشهداً)</h3>
+            <button type="button" id="close-overview">إغلاق (Esc)</button>
+          </div>
+          <div class="overview-grid" id="overview-grid"></div>
+        </div>
+      </div>
+
+      <!-- Image Inspector Modal -->
+      <div class="modal-overlay" id="image-modal" role="dialog" aria-modal="true">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h3 id="inspector-caption">لقطة موثقة</h3>
+            <div class="inspector-toolbar">
+              <button type="button" class="tool-btn" id="img-lens-toggle">🔍 عدسة يدوية</button>
+              <button type="button" class="tool-btn" id="img-zoom-out">－ تصغير</button>
+              <button type="button" class="tool-btn" id="img-zoom-reset">100%</button>
+              <button type="button" class="tool-btn" id="img-zoom-in">＋ تكبير</button>
+              <button type="button" id="close-image-modal">إغلاق (Esc)</button>
+            </div>
+          </div>
+          <div class="inspector-stage" id="inspector-stage">
+            <img id="inspector-img" src="" alt="لقطة موثقة">
+          </div>
+        </div>
+      </div>
+
+      <!-- Portrait Intro Video Modal -->
+      <div class="modal-overlay" id="video-modal" role="dialog" aria-modal="true">
+        <div class="modal-card" style="max-width:980px;">
+          <div class="modal-head">
+            <h3>الفيديو التعريفي البصري — NOVA AI</h3>
+            <button type="button" id="close-video-modal">إغلاق (Esc)</button>
+          </div>
+          <div class="video-modal-body">
+            <div class="phone-bezel">
+              <div class="phone-notch"></div>
+              <div class="phone-screen-video">
+                <video id="intro-video-el" src="assets/videos/nova-ai-intro.mp4" playsinline controls></video>
+              </div>
+            </div>
+            <div style="max-width:420px;display:flex;flex-direction:column;gap:14px;">
+              <span class="badge-chip real" style="align-self:flex-start;">الأبعاد الأصلية محفوظة (256×480 عمودي)</span>
+              <h4 style="margin:0;font-size:26px;color:var(--cyan-bright);">عرض بصري لبيئة الهاتف الذكي</h4>
+              <p style="margin:0;font-size:17px;line-height:1.75;color:var(--text-secondary);">
+                مقطع تعريفي بصري يوضح واجهة الهاتف وتدفق المعالجة مع الحفاظ التام على النسبة العمودية الأصلية.
+              </p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="primary-btn" id="vid-play-toggle">⏸ إيقاف مؤقت</button>
+                <button type="button" class="tool-btn" id="vid-mute-toggle">🔊 كتم الصوت</button>
+                <button type="button" class="tool-btn" id="vid-full-btn">⛶ ملء الشاشة</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Local Bundled Scripts (Zero External CDN Required) -->
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/three.min.js" defer></script>
+  <script src="data/scenes.js" defer></script>
+  <script src="data/workflows.js" defer></script>
+  <script src="data/speaker-notes.js" defer></script>
+  <script src="js/liquid-glass.js" defer></script>
+  <script src="js/optical-lens.js" defer></script>
+  <script src="js/camera-engine.js" defer></script>
+  <script src="js/cinema-world.js" defer></script>
+  <script src="js/cinema-scenes-phase2.js" defer></script>
+  <script src="js/scene08-architecture3d.js" defer></script>
+  <script src="js/workflow-engine.js" defer></script>
+  <script src="js/simulation-engine.js" defer></script>
+  <script src="js/controls.js" defer></script>
+  <script src="js/presentation.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,985 @@
+/* ==========================================================================
+   NOVA AI V3 — Phase 01.1: Premium Cinematic Composition, Lighting & Typography
+   Optimized for 1920x1080 & 1366x768 Fullscreen & Projector Legibility
+   ========================================================================== */
+
+#stage-shell.v3-cinema-mode #scene-viewport {
+  top: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+}
+
+#stage-shell.v3-cinema-mode #hud-header,
+#stage-shell.v3-cinema-mode #hud-footer {
+  display: none !important;
+}
+
+/* Audience Mode (default) hides persistent top badges; Presenter Mode reveals minimal indicator */
+#v3-top-pill {
+  position: absolute;
+  top: 22px;
+  right: 34px;
+  left: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+  transform: translateY(-14px);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.presenter-mode:not(.p2-scene-active) #v3-top-pill:not(.auto-hidden) {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.p2-scene-active #v3-top-pill {
+  display: none !important;
+}
+
+.v3-pill-badge {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(5, 13, 28, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(101, 231, 255, 0.25);
+}
+
+.v3-pill-badge img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.v3-kicker-text {
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  color: var(--cyan);
+  font-weight: 700;
+  direction: ltr;
+}
+
+.v3-scene-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Dock, Beat Progress & Sidebar styles moved to css/liquid-glass.css (Phase 02) */
+
+/* ==========================================================================
+   Persistent Cinematic World (Full 1920x1080 Framing, Lifted Midtones)
+   ========================================================================== */
+#cinema-world-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #050d1d;
+}
+
+#cinema-world,
+.lens-world-clone {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7680px;
+  height: 1080px;
+  transform-origin: 0 0;
+  will-change: transform;
+  direction: ltr;
+}
+
+.world-zone {
+  position: absolute;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  direction: rtl;
+}
+
+.zone-01 { left: 0px; }
+.zone-02 { left: 1920px; }
+.zone-03 { left: 3840px; }
+.zone-bridge { left: 5760px; }
+
+/* Visual-Only Layer vs UI/Overlay Layer (Lens ONLY clones .world-visual-layer) */
+.world-visual-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.world-ui-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+
+/* Lifted Midtones & Controlled Studio Lighting for Projector Visibility */
+.zone-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(1.18) contrast(1.04) saturate(1.06);
+  pointer-events: none;
+}
+
+.zone-studio-fill {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(65, 165, 225, 0.11) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(4, 10, 22, 0.25) 0%, transparent 18%, transparent 82%, rgba(4, 10, 22, 0.45) 100%);
+  pointer-events: none;
+}
+
+/* Focus Spotlight Overlay inside Zone 02 & Zone 03 */
+.zone-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle 420px at var(--spot-x, 50%) var(--spot-y, 50%), transparent 0%, rgba(3, 8, 20, 0.62) 100%);
+  opacity: 0;
+  transition: opacity 0.55s ease;
+  pointer-events: none;
+}
+
+.zone-spotlight.on {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   ZONE 01 — Official Cover Opening (Refined Product-Launch Hero)
+   ========================================================================== */
+.z01-dark-curtain {
+  position: absolute;
+  inset: 0;
+  background: #02050d;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.z01-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  object-fit: cover;
+  transform: scale(1.014);
+  filter: brightness(1.06) contrast(1.04) saturate(1.04);
+  will-change: transform;
+}
+
+.z01-light-sweep {
+  position: absolute;
+  inset: -24px;
+  background:
+    radial-gradient(ellipse 680px 360px at 26% 42%, rgba(88, 224, 255, 0.14) 0%, transparent 68%),
+    radial-gradient(ellipse 520px 640px at 56% 52%, rgba(52, 199, 255, 0.10) 0%, transparent 72%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+/* Controlled contrast backdrop behind left title & hero column for projector clarity */
+.z01-title-polish {
+  position: absolute;
+  left: 96px;
+  top: 245px;
+  width: 760px;
+  height: 390px;
+  background: radial-gradient(ellipse at 50% 48%, rgba(4, 14, 34, 0.28) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* NOVA AI Hero Luminous Breathing Aura & Specular Letter Shimmer */
+.z01-nova-aura {
+  position: absolute;
+  left: 118px;
+  top: 320px;
+  width: 720px;
+  height: 184px;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 48% 50%, rgba(123, 234, 255, 0.24) 0%, rgba(52, 199, 255, 0.12) 45%, transparent 74%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: novaHeroBreath 6.2s ease-in-out infinite;
+}
+
+.z01-nova-shimmer {
+  position: absolute;
+  left: 148px;
+  top: 344px;
+  width: 675px;
+  height: 140px;
+  border-radius: 26px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.z01-nova-shimmer-beam {
+  position: absolute;
+  top: -20%;
+  left: -45%;
+  width: 42%;
+  height: 140%;
+  background: linear-gradient(
+    108deg,
+    transparent 15%,
+    rgba(138, 245, 255, 0.14) 42%,
+    rgba(255, 255, 255, 0.30) 50%,
+    rgba(101, 231, 255, 0.12) 58%,
+    transparent 85%
+  );
+  mix-blend-mode: screen;
+  transform: skewX(-18deg);
+  animation: novaShimmerSweep 7.6s ease-in-out infinite;
+}
+
+@keyframes novaHeroBreath {
+  0%, 100% { opacity: 0.68; transform: scale(0.985); }
+  50% { opacity: 1; transform: scale(1.018); }
+}
+
+@keyframes novaShimmerSweep {
+  0%, 58% { left: -48%; opacity: 0; }
+  65% { opacity: 1; }
+  88% { left: 118%; opacity: 0.9; }
+  94%, 100% { left: 118%; opacity: 0; }
+}
+
+/* Smartphone Depth, Soft Edge Highlight & Portal Alignment */
+.z01-phone-screen-glow {
+  position: absolute;
+  left: 882px;
+  top: 132px;
+  width: 406px;
+  height: 790px;
+  border-radius: 56px;
+  background: radial-gradient(ellipse at 50% 48%, rgba(101, 231, 255, 0.16) 0%, rgba(52, 199, 255, 0.06) 52%, transparent 74%);
+  mix-blend-mode: screen;
+  transform: rotate(3.2deg);
+  pointer-events: none;
+  animation: phoneGlowBreath 5.6s ease-in-out infinite;
+}
+
+@keyframes phoneGlowBreath {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 0.96; }
+}
+
+.z01-phone-portal {
+  position: absolute;
+  left: 898px;
+  top: 148px;
+  width: 374px;
+  height: 754px;
+  border-radius: 44px;
+  transform: rotate(3.2deg);
+  border: 1.5px solid rgba(138, 245, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 28px rgba(54, 220, 255, 0.14);
+  pointer-events: none;
+  transition: border-color 0.45s ease, box-shadow 0.45s ease;
+}
+
+.z01-phone-portal.lit {
+  border-color: rgba(138, 245, 255, 0.88);
+  box-shadow:
+    0 0 64px rgba(54, 220, 255, 0.52),
+    inset 0 0 34px rgba(101, 231, 255, 0.24);
+}
+
+/* Refined Academic Metadata Bar (Student, Year, Supervisor — Slim Dark-Glass Strip) */
+.z01-meta-bar {
+  position: absolute;
+  left: 44px;
+  right: 298px;
+  bottom: 24px;
+  height: 122px;
+  padding: 14px 28px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(5, 14, 32, 0.90), rgba(3, 10, 24, 0.95));
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(101, 231, 255, 0.26);
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(138, 245, 255, 0.24);
+  display: grid;
+  grid-template-columns: 1.15fr 0.78fr 1.18fr;
+  align-items: center;
+  gap: 18px;
+  z-index: 14;
+  pointer-events: none;
+}
+
+.z01-meta-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 14px;
+  position: relative;
+}
+
+.z01-meta-item + .z01-meta-item::before {
+  content: '';
+  position: absolute;
+  right: -9px;
+  top: 16%;
+  height: 68%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(101, 231, 255, 0.32), transparent);
+}
+
+.z01-meta-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: rgba(52, 199, 255, 0.12);
+  border: 1px solid rgba(101, 231, 255, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cyan-bright);
+  flex-shrink: 0;
+  box-shadow: 0 0 18px rgba(52, 199, 255, 0.14);
+}
+
+.z01-meta-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: right;
+}
+
+.z01-meta-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cyan);
+  letter-spacing: 0.3px;
+}
+
+.z01-meta-value {
+  font-size: 25px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.z01-meta-value.ltr-num {
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Minimal Elegant Controls in Open Top-Right Glass Area (Zero Cover Overlap) */
+.z01-cta-bar {
+  position: absolute;
+  top: 30px;
+  right: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(5, 14, 30, 0.56);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(101, 231, 255, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  z-index: 16;
+}
+
+.z01-cta-bar button {
+  padding: 10px 22px;
+  font-size: 17px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: rgba(10, 26, 52, 0.72);
+  border: 1px solid rgba(101, 231, 255, 0.28);
+  color: #e6f6ff;
+}
+
+.z01-cta-bar button.primary-btn {
+  background: linear-gradient(135deg, #8af5ff, #34c7ff);
+  color: #031120;
+  border: none;
+  font-weight: 800;
+  padding: 10px 26px;
+  box-shadow: 0 0 22px rgba(54, 220, 255, 0.34);
+}
+
+.z01-cta-bar button#z01-replay-intro-btn {
+  padding: 10px 14px;
+  font-size: 16px;
+}
+
+/* ==========================================================================
+   DYNAMIC COMPOSITION-AWARE EDITORIAL TYPOGRAPHY (Large Projector Sizes)
+   Main Headings: 48–58px | Secondary: 32–40px | Supporting: 26–30px
+   ========================================================================== */
+.cinema-caption-overlay {
+  position: absolute;
+  max-width: 720px;
+  z-index: 34;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+/* Dynamic Placement Classes Matching Subject Position */
+.cinema-caption-overlay.pos-right {
+  top: 50%;
+  right: 76px;
+  left: auto;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.cinema-caption-overlay.pos-left {
+  top: 50%;
+  left: 76px;
+  right: auto;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.cinema-caption-overlay.pos-top-right {
+  top: 74px;
+  right: 76px;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  max-width: 760px;
+}
+
+.cinema-caption-overlay.pos-top-left {
+  top: 64px;
+  left: 64px;
+  right: auto;
+  bottom: auto;
+  transform: none;
+  max-width: 720px;
+}
+
+.cinema-caption-overlay.pos-bottom-left {
+  bottom: 54px;
+  left: 56px;
+  right: auto;
+  top: auto;
+  transform: none;
+  max-width: 680px;
+}
+
+.cinema-caption-overlay.pos-top-center {
+  top: 28px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  max-width: 1180px;
+  text-align: center;
+}
+
+.cinema-caption-overlay.pos-bottom-center {
+  bottom: 92px;
+  left: 50%;
+  right: auto;
+  top: auto;
+  transform: translateX(-50%);
+  max-width: 1060px;
+  text-align: center;
+}
+
+.cinema-caption-inner {
+  pointer-events: auto;
+  padding: 26px 34px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(5, 14, 30, 0.84), rgba(8, 22, 44, 0.68));
+  backdrop-filter: blur(14px);
+  border-right: 4px solid var(--cyan);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
+}
+
+.pos-top-center .cinema-caption-inner,
+.pos-bottom-center .cinema-caption-inner {
+  padding: 18px 34px;
+  border-right: none;
+  border-bottom: 3px solid var(--cyan);
+  background: linear-gradient(180deg, rgba(5, 14, 30, 0.82), rgba(7, 19, 38, 0.66));
+}
+
+.pos-top-center .cinema-caption-title,
+.pos-bottom-center .cinema-caption-title {
+  font-size: 44px;
+}
+
+.cinema-caption-tag {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--cyan);
+  margin-bottom: 8px;
+}
+
+.cinema-caption-title {
+  margin: 0;
+  font-size: 50px;
+  font-weight: 900;
+  line-height: 1.24;
+  color: #ffffff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+}
+
+.cinema-caption-body {
+  margin: 14px 0 0;
+  font-size: 27px;
+  line-height: 1.62;
+  color: #e2effb;
+}
+
+/* ==========================================================================
+   SCENE 02 & 03 — Layered Objects & Independent Visual Animations
+   (Visible selectively when focused; no cluttered simultaneous labels)
+   ========================================================================== */
+.layered-obj {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.5s ease, transform 0.6s ease;
+  pointer-events: none;
+}
+
+.layered-obj.visible {
+  opacity: 1;
+}
+
+/* Zone 02 Layered Objects */
+.laptop-hud-layer {
+  width: 448px;
+  height: 274px;
+  border-radius: 14px;
+  border: 1px solid rgba(101, 231, 255, 0.45);
+  background: rgba(8, 26, 52, 0.44);
+  box-shadow: 0 0 36px rgba(52, 199, 255, 0.25);
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 14px;
+  transform: translate(-50%, -50%) perspective(900px) rotateY(-5deg) rotateZ(-1.8deg);
+}
+
+.mobile-hologram-layer {
+  width: 340px;
+  height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.holo-sheet-card {
+  width: 240px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(10, 32, 60, 0.88);
+  border: 1px solid rgba(101, 231, 255, 0.6);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  direction: ltr;
+}
+
+.holo-line {
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(138, 245, 255, 0.28);
+  margin-top: 7px;
+}
+
+.holo-line.accent {
+  background: var(--cyan);
+}
+
+/* Zone 03 Focused Visual Objects (Pure Visual Details — Zero Clutter) */
+.pdf-cluster {
+  position: relative;
+  width: 300px;
+  height: 230px;
+}
+
+.pdf-sheet {
+  position: absolute;
+  width: 185px;
+  height: 220px;
+  border-radius: 12px;
+  background: linear-gradient(155deg, rgba(16, 40, 74, 0.94), rgba(6, 16, 36, 0.96));
+  border: 1px solid rgba(101, 231, 255, 0.55);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pdf-sheet .pdf-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #fda4af;
+  font-weight: 700;
+}
+
+.pdf-sheet .pdf-line {
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(160, 215, 245, 0.24);
+}
+
+.pdf-sheet .pdf-line.hit {
+  background: #65e7ff;
+  box-shadow: 0 0 10px rgba(101, 231, 255, 0.75);
+}
+
+.pdf-scan-beam {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #65e7ff, transparent);
+  box-shadow: 0 0 14px #65e7ff;
+  animation: scanLoop 2.4s ease-in-out infinite;
+}
+
+@keyframes scanLoop {
+  0%, 100% { top: 28px; opacity: 0.4; }
+  50% { top: 195px; opacity: 1; }
+}
+
+/* Clean Precision Clock Dial (For Optical Lens Inspection) */
+.time-dial {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(16, 38, 68, 0.92), rgba(5, 13, 28, 0.96));
+  border: 2.5px solid rgba(251, 191, 36, 0.75);
+  box-shadow: 0 0 42px rgba(251, 191, 36, 0.22);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.time-dial-ring {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 2px dashed rgba(253, 230, 138, 0.45);
+}
+
+.time-dial-pivot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fde68a;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+  z-index: 3;
+}
+
+.time-dial-tick {
+  position: absolute;
+  background: rgba(253, 230, 138, 0.72);
+  border-radius: 2px;
+}
+.time-dial-tick.t12 { top: 8px; left: 50%; width: 3px; height: 14px; transform: translateX(-50%); }
+.time-dial-tick.t6  { bottom: 8px; left: 50%; width: 3px; height: 14px; transform: translateX(-50%); }
+.time-dial-tick.t3  { right: 8px; top: 50%; width: 14px; height: 3px; transform: translateY(-50%); }
+.time-dial-tick.t9  { left: 8px; top: 50%; width: 14px; height: 3px; transform: translateY(-50%); }
+
+.time-dial-hand {
+  position: absolute;
+  width: 3px;
+  height: 74px;
+  background: linear-gradient(180deg, #fde68a, rgba(253, 230, 138, 0.15));
+  bottom: 50%;
+  left: calc(50% - 1.5px);
+  transform-origin: bottom center;
+  animation: tickRotate 9s linear infinite;
+}
+
+@keyframes tickRotate {
+  to { transform: rotate(360deg); }
+}
+
+/* Realistic Smartphone Status/Signal Detail (For Optical Lens Inspection) */
+.phone-signal-widget {
+  width: 170px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(7, 19, 38, 0.92);
+  border: 1.5px solid rgba(101, 231, 255, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.signal-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 52px;
+  direction: ltr;
+}
+
+.sig-bar {
+  width: 13px;
+  border-radius: 4px;
+  background: var(--turquoise);
+  transition: background 0.35s ease, opacity 0.35s ease;
+}
+
+.sig-bar.weak {
+  background: var(--coral);
+  opacity: 0.25;
+}
+
+/* Context Aura Ring (Focus D) */
+.context-aura-obj {
+  width: 320px;
+  height: 220px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ctx-chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(8, 24, 48, 0.90);
+  border: 1px solid rgba(101, 231, 255, 0.5);
+  color: #e6f6ff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* Central Research Question Monument (Clean, Spacious, Centered) */
+.z03-dim-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 8, 20, 0.78);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 18;
+}
+
+.z03-central-q {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.94);
+  width: 1340px;
+  padding: 54px 64px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(6, 20, 42, 0.94), rgba(14, 28, 64, 0.90));
+  backdrop-filter: blur(20px);
+  border: 1.5px solid rgba(101, 231, 255, 0.65);
+  box-shadow: 0 0 80px rgba(54, 220, 255, 0.25), 0 36px 90px rgba(0, 0, 0, 0.8);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 22;
+}
+
+.z03-central-q h2 {
+  margin: 18px 0 0;
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1.52;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   ZONE BRIDGE — Full-Composition Resolution into NOVA AI System
+   ========================================================================== */
+.zone-bridge {
+  background: radial-gradient(ellipse at 50% 48%, rgba(16, 48, 84, 0.72) 0%, #050d1e 72%);
+}
+
+.bridge-core {
+  position: absolute;
+  left: 960px;
+  top: 530px;
+  transform: translate(-50%, -50%);
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #eaffff 0%, #65e7ff 24%, #115e8d 58%, #051126 90%);
+  box-shadow: 0 0 110px rgba(54, 220, 255, 0.55), inset 0 0 36px rgba(180, 250, 255, 0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  z-index: 8;
+}
+
+.bridge-core strong {
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #031120;
+  direction: ltr;
+}
+
+.bridge-core span {
+  font-size: 16px;
+  font-weight: 800;
+  color: #04213a;
+}
+
+.bridge-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 16px 28px;
+  border-radius: 999px;
+  background: rgba(8, 22, 46, 0.92);
+  border: 1.5px solid rgba(101, 231, 255, 0.52);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(54, 220, 255, 0.16);
+  font-size: 25px;
+  font-weight: 800;
+  color: #f0f9ff;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  z-index: 7;
+}
+
+/* ==========================================================================
+   REFINED OPTICAL MAGNIFYING LENS (Thinner Rim, Visual-Only Magnification)
+   ========================================================================== */
+#optical-lens {
+  position: absolute;
+  left: 960px;
+  top: 540px;
+  width: 310px;
+  height: 310px;
+  transform: translate(-50%, -50%) scale(0.88);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 28;
+  overflow: visible;
+}
+
+.optical-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(124, 236, 255, 0.85);
+  box-shadow:
+    0 0 22px rgba(54, 220, 255, 0.28),
+    0 18px 46px rgba(0, 0, 0, 0.72),
+    inset 0 0 18px rgba(101, 231, 255, 0.14);
+  pointer-events: none;
+}
+
+.optical-dial {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  border: 1px dashed rgba(138, 245, 255, 0.35);
+  animation: slowRotate 28s linear infinite;
+  pointer-events: none;
+}
+
+.optical-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #040b18;
+}
+
+.optical-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at center, transparent 68%, rgba(4, 12, 28, 0.45) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.optical-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.optical-crosshair::before,
+.optical-crosshair::after {
+  content: '';
+  position: absolute;
+  background: rgba(138, 245, 255, 0.65);
+}
+.optical-crosshair::before { left: 50%; top: 0; width: 1px; height: 100%; transform: translateX(-50%); }
+.optical-crosshair::after { top: 50%; left: 0; height: 1px; width: 100%; transform: translateY(-50%); }
+
+.optical-badge {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 13px;
+  border-radius: 999px;
+  background: rgba(5, 14, 30, 0.90);
+  border: 1px solid rgba(101, 231, 255, 0.55);
+  color: var(--cyan-bright);
+  font-size: 13px;
+  font-weight: 700;
+  direction: rtl;
+}
+
+.optical-mag-tag {
+  position: absolute;
+  bottom: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(5, 14, 30, 0.88);
+  border: 1px solid rgba(101, 231, 255, 0.35);
+  color: var(--turquoise);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  direction: ltr;
+}
+
+body.reduced-effects #particles-canvas { display: none !important; }
+body.reduced-effects * { backdrop-filter: none !important; animation-duration: 0.01ms !important; }
+body.reduced-effects .optical-dial,
+body.reduced-effects .z01-nova-aura,
+body.reduced-effects .z01-nova-shimmer-beam,
+body.reduced-effects .z01-phone-screen-glow { animation: none !important; }

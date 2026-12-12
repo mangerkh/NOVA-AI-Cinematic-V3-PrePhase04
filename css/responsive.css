@@ -1,0 +1,16 @@
+/* ==========================================================================
+   NOVA AI — Responsive Projector & Screen Scaling
+   ========================================================================== */
+
+@media (max-aspect-ratio: 4/3) {
+  #stage-shell {
+    box-shadow: 0 0 80px rgba(0, 0, 0, 0.95);
+  }
+}
+
+/* High-contrast boost for university projectors */
+@media (min-width: 1600px) {
+  .scene-lead {
+    font-size: 22px;
+  }
+}

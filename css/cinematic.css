@@ -1,0 +1,989 @@
+/* ==========================================================================
+   NOVA AI — Cinematic Camera World, Magnifying Lens, Workflows & Scenes
+   ========================================================================== */
+
+/* Scene Layering */
+.scene-root {
+  position: absolute;
+  inset: 0;
+  padding: 28px 48px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* World-Stage Camera Container */
+.world-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(101, 231, 255, 0.16);
+  background: radial-gradient(ellipse at 50% 45%, rgba(18, 45, 76, 0.55) 0%, rgba(5, 11, 22, 0.9) 80%);
+}
+
+.camera-rig {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1600px;
+  height: 820px;
+  transform-origin: 0 0;
+  will-change: transform;
+  direction: ltr;
+}
+
+/* Intelligent Circular Magnifying Lens */
+#smart-lens {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -50%) scale(0.88);
+  border-radius: 50%;
+  border: 2px solid rgba(101, 231, 255, 0.85);
+  box-shadow:
+    0 0 48px rgba(54, 220, 255, 0.32),
+    inset 0 0 36px rgba(101, 231, 255, 0.14);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 25;
+  overflow: visible;
+}
+
+#smart-lens .lens-ring-outer {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  border: 1px dashed rgba(138, 245, 255, 0.55);
+  animation: slowRotate 24s linear infinite;
+}
+
+#smart-lens .lens-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 35% 30%, rgba(138, 245, 255, 0.12), rgba(5, 11, 22, 0.05) 68%);
+  backdrop-filter: contrast(1.06) brightness(1.06);
+}
+
+/* Real Visual Magnification Layer inside Lens (used during Manual Inspection / Screenshot Lens) */
+#smart-lens .lens-magnified-img {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#smart-lens.has-mag-img .lens-magnified-img {
+  opacity: 1;
+}
+
+/* Focus Reticle Crosshairs */
+#smart-lens .lens-marker {
+  position: absolute;
+  background: var(--cyan-bright);
+  box-shadow: 0 0 10px var(--cyan);
+}
+#smart-lens .lens-marker.top { left: 50%; top: -12px; width: 2px; height: 22px; transform: translateX(-50%); }
+#smart-lens .lens-marker.bottom { left: 50%; bottom: -12px; width: 2px; height: 22px; transform: translateX(-50%); }
+#smart-lens .lens-marker.left { top: 50%; left: -12px; height: 2px; width: 22px; transform: translateY(-50%); }
+#smart-lens .lens-marker.right { top: 50%; right: -12px; height: 2px; width: 22px; transform: translateY(-50%); }
+
+#smart-lens .lens-label {
+  position: absolute;
+  top: -42px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(6, 18, 34, 0.92);
+  border: 1px solid var(--cyan);
+  color: var(--cyan-bright);
+  font-size: 13px;
+  font-weight: 700;
+  direction: rtl;
+  box-shadow: 0 0 18px rgba(54, 220, 255, 0.3);
+}
+
+#smart-lens .lens-callout {
+  position: absolute;
+  bottom: -66px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(7, 19, 36, 0.95);
+  border: 1px solid rgba(101, 231, 255, 0.45);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  direction: rtl;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+#smart-lens.has-callout .lens-callout {
+  opacity: 1;
+}
+
+@keyframes slowRotate {
+  to { transform: rotate(360deg); }
+}
+
+/* ==========================================================================
+   Workflow Nodes & Animated SVG Connections
+   ========================================================================== */
+.wf-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.wf-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wf-wire {
+  fill: none;
+  stroke: rgba(72, 132, 168, 0.55);
+  stroke-width: 2.5;
+  stroke-dasharray: 8 8;
+  animation: wireFlow 1.8s linear infinite;
+  transition: stroke 0.35s ease, stroke-width 0.35s ease, opacity 0.35s ease;
+}
+
+.wf-wire.active {
+  stroke: var(--cyan);
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 7px rgba(101, 231, 255, 0.85));
+}
+
+.wf-wire.turquoise {
+  stroke: var(--turquoise);
+  filter: drop-shadow(0 0 7px rgba(86, 227, 174, 0.8));
+}
+
+.wf-wire.violet {
+  stroke: var(--violet);
+  filter: drop-shadow(0 0 7px rgba(165, 140, 255, 0.8));
+}
+
+.wf-wire.dim {
+  opacity: 0.22;
+}
+
+.wf-wire.disabled-wire {
+  stroke: rgba(148, 163, 184, 0.32);
+  stroke-dasharray: 4 6;
+  animation: none;
+}
+
+@keyframes wireFlow {
+  to { stroke-dashoffset: -32; }
+}
+
+.wf-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 185px;
+  max-width: 225px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(78, 178, 216, 0.52);
+  background: var(--bg-node);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 22px rgba(52, 199, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  direction: rtl;
+  cursor: pointer;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
+}
+
+.wf-node:hover {
+  transform: translate(-50%, -52%) scale(1.04);
+  border-color: var(--cyan-bright);
+}
+
+.wf-node .node-ico {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.wf-node .node-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+  direction: ltr;
+}
+
+.wf-node .node-ar {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.wf-node.active {
+  border-color: var(--cyan-bright);
+  box-shadow: 0 0 42px rgba(54, 220, 255, 0.55), inset 0 0 20px rgba(54, 220, 255, 0.18);
+  z-index: 6;
+}
+
+.wf-node.dim {
+  opacity: 0.38;
+}
+
+.wf-node.turquoise {
+  border-color: rgba(86, 227, 174, 0.65);
+}
+
+.wf-node.violet {
+  border-color: rgba(165, 140, 255, 0.65);
+}
+
+.wf-node.disabled-node {
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.45);
+  background: rgba(15, 23, 42, 0.68);
+  opacity: 0.52;
+  filter: grayscale(0.65);
+}
+
+.wf-node .disabled-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(71, 85, 105, 0.7);
+  color: #e2e8f0;
+}
+
+/* Glowing Data Packet */
+.data-packet {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #ffffff 0%, #65e7ff 45%, rgba(52, 199, 255, 0) 75%);
+  box-shadow: 0 0 24px #65e7ff, 0 0 48px #34c7ff;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+}
+
+/* ==========================================================================
+   SCENE 01 — Official Cover Opening
+   ========================================================================== */
+.s01-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  align-items: center;
+  gap: 48px;
+  padding: 40px 64px;
+}
+
+.s01-bg-cover {
+  position: absolute;
+  inset: -24px;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.24;
+  filter: blur(2px) saturate(1.15);
+  transform: scale(1.04);
+  z-index: 0;
+}
+
+.s01-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 30% 45%, rgba(8, 22, 44, 0.55) 0%, rgba(3, 7, 18, 0.93) 76%);
+  z-index: 1;
+}
+
+.s01-identity {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.s01-uni-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.s01-uni-bar img {
+  width: 94px;
+  height: 94px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px rgba(101, 231, 255, 0.35));
+}
+
+.s01-uni-text h3 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.s01-uni-text p {
+  margin: 2px 0 0;
+  font-size: 20px;
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.s01-hero-title {
+  font-size: 92px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  margin: 8px 0 0;
+  direction: ltr;
+  text-align: right;
+  line-height: 1;
+  background: linear-gradient(120deg, #ffffff 35%, #65e7ff 75%, #56e3ae 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 28px rgba(52, 199, 255, 0.35));
+}
+
+.s01-sub {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--cyan-bright);
+  margin: 0;
+}
+
+.s01-academic-title {
+  font-size: 22px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 780px;
+}
+
+.s01-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.s01-meta-box {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(11, 25, 48, 0.78);
+  border: 1px solid var(--border-subtle);
+}
+
+.s01-meta-box span {
+  display: block;
+  font-size: 13px;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+
+.s01-meta-box strong {
+  font-size: 17px;
+  color: var(--text-primary);
+}
+
+.s01-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.s01-actions .cta-start {
+  padding: 15px 34px;
+  font-size: 21px;
+  border-radius: 14px;
+}
+
+.s01-actions .cta-video {
+  padding: 15px 24px;
+  font-size: 18px;
+  border-radius: 14px;
+}
+
+.s01-cover-showcase {
+  position: relative;
+  z-index: 3;
+  perspective: 1200px;
+}
+
+.s01-cover-frame {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(101, 231, 255, 0.45);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 60px rgba(52, 199, 255, 0.25);
+  transform: rotateY(-5deg) rotateX(2deg);
+  transition: transform 0.6s ease;
+}
+
+.s01-cover-frame:hover {
+  transform: rotateY(0deg) rotateX(0deg) scale(1.015);
+}
+
+.s01-cover-frame img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1672 / 941;
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   SCENE 02 — Evolution Timeline (Traditional -> E-Learning -> Mobile -> Context)
+   ========================================================================== */
+.evo-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 26px;
+  position: relative;
+}
+
+.evo-stage {
+  position: relative;
+  padding: 26px 24px;
+  border-radius: 20px;
+  background: rgba(11, 24, 44, 0.82);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.evo-stage.active {
+  border-color: var(--cyan);
+  background: rgba(16, 40, 70, 0.92);
+  box-shadow: 0 0 40px rgba(54, 220, 255, 0.25);
+  transform: translateY(-6px);
+}
+
+.evo-step-num {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.evo-icon {
+  font-size: 42px;
+}
+
+.evo-stage h3 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--text-primary);
+}
+
+.evo-stage p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.evo-narrative-box {
+  margin-top: 28px;
+  padding: 24px 30px;
+  border-right: 4px solid var(--cyan);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.evo-narrative-box p {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.75;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   SCENE 03 — The Project Problem (Interactive Student Orbit)
+   ========================================================================== */
+.problem-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 32px;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+}
+
+.problem-orbit-stage {
+  position: relative;
+  height: 670px;
+  border-radius: 22px;
+  background: radial-gradient(circle at center, rgba(22, 50, 82, 0.55) 0%, rgba(5, 11, 22, 0.92) 78%);
+  border: 1px solid rgba(101, 231, 255, 0.2);
+  overflow: hidden;
+}
+
+.student-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(26, 62, 98, 0.95), rgba(8, 19, 36, 0.98));
+  border: 2px solid var(--cyan);
+  box-shadow: 0 0 60px rgba(54, 220, 255, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  z-index: 4;
+}
+
+.student-hub .hub-ico { font-size: 46px; }
+.student-hub strong { font-size: 19px; color: var(--text-primary); }
+.student-hub span { font-size: 13px; color: var(--amber); }
+
+.orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px dashed rgba(101, 231, 255, 0.22);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.floating-pdf {
+  position: absolute;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: rgba(15, 32, 58, 0.88);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #ffe4e6;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.challenge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.challenge-item {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(10, 22, 40, 0.78);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.challenge-item.active {
+  border-color: var(--cyan);
+  background: rgba(16, 44, 74, 0.92);
+  box-shadow: 0 0 26px rgba(54, 220, 255, 0.22);
+}
+
+.challenge-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(101, 231, 255, 0.16);
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.challenge-item span {
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.central-question-banner {
+  margin-top: 14px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(16, 56, 86, 0.92), rgba(26, 30, 74, 0.88));
+  border: 1px solid var(--cyan);
+  box-shadow: var(--glow-cyan);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--cyan-bright);
+}
+
+/* ==========================================================================
+   SCENE 04 — Proposed Solution (Before vs After + Connected Core)
+   ========================================================================== */
+.solution-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.2fr 0.9fr;
+  gap: 24px;
+  flex: 1;
+  align-items: stretch;
+  margin-top: 14px;
+}
+
+.compare-panel {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compare-panel.before {
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+.compare-panel.after {
+  border-color: rgba(86, 227, 174, 0.5);
+}
+
+.core-hub-canvas {
+  position: relative;
+  border-radius: 20px;
+  background: radial-gradient(circle at center, rgba(20, 56, 88, 0.62), rgba(5, 11, 22, 0.94));
+  border: 1px solid var(--border-cyan);
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   SCENE 05 — Acronym NOVA AI
+   ========================================================================== */
+.acronym-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  margin-top: 28px;
+  direction: ltr;
+}
+
+.letter-card {
+  padding: 30px 22px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.letter-card.active, .letter-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--cyan);
+  box-shadow: var(--glow-cyan);
+}
+
+.letter-glyph {
+  font-size: 86px;
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(160deg, #ffffff, #65e7ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.letter-en {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--cyan-bright);
+}
+
+.letter-ar {
+  font-size: 18px;
+  color: var(--text-secondary);
+  direction: rtl;
+}
+
+/* ==========================================================================
+   SCENE 06 — Objectives Progressive Map
+   ========================================================================== */
+.objectives-stage {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 32px;
+  flex: 1;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.obj-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.obj-card {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  cursor: pointer;
+  opacity: 0.45;
+  transform: translateX(12px);
+  transition: all 0.35s ease;
+}
+
+.obj-card.revealed {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.obj-card.active {
+  border-color: var(--cyan);
+  background: rgba(16, 44, 74, 0.92);
+  box-shadow: var(--glow-cyan);
+}
+
+.obj-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(101, 231, 255, 0.14);
+  border: 1px solid var(--border-cyan);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   SCENE 07 — Technology Ecosystem
+   ========================================================================== */
+.tech-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 28px;
+  flex: 1;
+  min-height: 0;
+  margin-top: 10px;
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-content: center;
+}
+
+.tech-tile {
+  padding: 20px;
+  border-radius: 18px;
+  background: rgba(12, 27, 48, 0.84);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.28s ease;
+  text-align: right;
+}
+
+.tech-tile.active {
+  border-color: var(--cyan);
+  background: rgba(18, 48, 80, 0.95);
+  box-shadow: var(--glow-cyan);
+  transform: scale(1.03);
+}
+
+.tech-detail-panel {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+
+/* ==========================================================================
+   WORKFLOW EXPLORATION LAYOUT (Scenes 09 - 13)
+   ========================================================================== */
+.wf-scene-grid {
+  display: grid;
+  grid-template-columns: 1.38fr 0.62fr;
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+}
+
+.wf-stage-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.wf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(10, 22, 40, 0.85);
+  border: 1px solid var(--border-subtle);
+}
+
+.wf-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wf-side-inspector {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.wf-io-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(5, 12, 24, 0.85);
+  border: 1px solid rgba(101, 231, 255, 0.2);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.wf-io-box pre {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--cyan-bright);
+  direction: ltr;
+  text-align: left;
+  white-space: pre-wrap;
+}
+
+/* ==========================================================================
+   SCENES 15–16 — Student Mobile UI & Practical Test
+   ========================================================================== */
+.ui-explore-grid {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 28px;
+  flex: 1;
+  min-height: 0;
+}
+
+.sim-phone-shell {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  background: #070e1c;
+  border: 1px solid var(--border-cyan);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+/* ==========================================================================
+   SCENES 17–20 — Evaluation, Limitations, Roadmap, Conclusion
+   ========================================================================== */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.gallery-thumb {
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(11, 25, 45, 0.86);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: right;
+}
+
+.gallery-thumb:hover {
+  border-color: var(--cyan);
+  transform: translateY(-4px);
+  box-shadow: var(--glow-cyan);
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 145px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.roadmap-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.roadmap-card {
+  padding: 20px;
+  border-top: 3px solid var(--cyan);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.roadmap-card.future {
+  border-top-color: var(--violet);
+}
+
+.conclusion-wrap {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 20px;
+  position: relative;
+}

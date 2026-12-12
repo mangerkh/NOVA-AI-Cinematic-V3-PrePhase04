@@ -1,0 +1,662 @@
+/* ==========================================================================
+   NOVA AI V3 — Phase 02: Liquid Glass Control System, Micro-Interactions,
+   Collapsible Sidebar, Scene-Aware Safe Dock & Cinematic Progress Indicator
+   ========================================================================== */
+
+/* Shared Liquid Glass Surface Mixin */
+.lg-surface {
+  background: linear-gradient(165deg, rgba(10, 26, 54, 0.78), rgba(4, 12, 28, 0.86));
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid rgba(124, 236, 255, 0.24);
+  box-shadow:
+    0 20px 54px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(215, 248, 255, 0.22),
+    inset 0 -1px 0 rgba(52, 199, 255, 0.12);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lg-surface,
+  #v3-dock,
+  #v3-sidebar,
+  #v3-progress-popover {
+    background: rgba(6, 16, 36, 0.96) !important;
+  }
+}
+
+/* ==========================================================================
+   Liquid Glass Actionable Buttons & Micro-Interactions
+   ========================================================================== */
+.lg-btn,
+#v3-dock button,
+#hud-footer button,
+.z01-cta-bar button,
+.lg-sidebar-item,
+#v3-sidebar-arrow {
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  --lg-hx: 50%;
+  --lg-hy: 50%;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.28s ease,
+    color 0.22s ease;
+}
+
+.lg-btn::before,
+#v3-dock button:not(.beat-dot):not(.scene-mini-dot)::before,
+.lg-sidebar-item::before,
+#v3-sidebar-arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle 72px at var(--lg-hx) var(--lg-hy), rgba(138, 245, 255, 0.24), transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 0;
+}
+
+.lg-btn:not(:disabled):hover::before,
+#v3-dock button:not(:disabled):not(.beat-dot):not(.scene-mini-dot):hover::before,
+.lg-sidebar-item:not(:disabled):hover::before,
+#v3-sidebar-arrow:not(:disabled):hover::before {
+  opacity: 1;
+}
+
+.lg-btn:not(:disabled):hover,
+#v3-dock button:not(:disabled):not(.beat-dot):not(.scene-mini-dot):hover,
+.lg-sidebar-item:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: rgba(138, 245, 255, 0.52);
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.42),
+    0 0 18px rgba(101, 231, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+/* Floating Active Icon State (Persistent Modes) */
+.lg-floating-active,
+#v3-dock button.is-active,
+.lg-sidebar-item.is-active {
+  transform: translateY(-4px) !important;
+  background: linear-gradient(155deg, rgba(52, 199, 255, 0.28), rgba(14, 42, 78, 0.88)) !important;
+  border-color: rgba(138, 245, 255, 0.72) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.52),
+    0 0 22px rgba(101, 231, 255, 0.30),
+    inset 0 1px 1px rgba(255, 255, 255, 0.34) !important;
+}
+
+/* Disabled State — Strictly Zero Decorative Motion */
+button:disabled,
+.lg-btn:disabled,
+#v3-dock button:disabled {
+  opacity: 0.32 !important;
+  transform: none !important;
+  box-shadow: none !important;
+  cursor: default !important;
+}
+
+button:disabled::before {
+  display: none !important;
+}
+
+/* Ephemeral Liquid Bubble Burst & Circular Ripple (Injected by NovaLiquidGlass) */
+.lg-fx-layer {
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+.lg-bubble-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%) scale(0.28);
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.62), rgba(123, 234, 255, 0.36) 52%, rgba(52, 199, 255, 0.12) 100%);
+  border: 1.5px solid rgba(200, 252, 255, 0.85);
+  box-shadow: 0 0 24px rgba(101, 231, 255, 0.52), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+.lg-ripple-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%) scale(0.42);
+  border: 1.5px solid rgba(138, 245, 255, 0.85);
+  pointer-events: none;
+}
+
+.lg-bubble-glint {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 16px;
+  border-radius: 999px;
+  transform: translate(-50%, -68%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent);
+  pointer-events: none;
+}
+
+/* Shared Glow Slide Capsule (Smooth Traveling Active Indicator) */
+.lg-slide-track {
+  position: relative;
+}
+
+.lg-glow-slide {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  height: calc(100% - 6px);
+  border-radius: 999px;
+  background: linear-gradient(155deg, rgba(101, 231, 255, 0.32), rgba(52, 199, 255, 0.16));
+  border: 1px solid rgba(138, 245, 255, 0.62);
+  box-shadow:
+    0 6px 20px rgba(52, 199, 255, 0.24),
+    inset 0 1px 1px rgba(255, 255, 255, 0.34);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width;
+}
+
+/* ==========================================================================
+   REFINED LIQUID GLASS DOCK + SCENE-AWARE SAFE POSITIONING (Fixes Overlap)
+   ========================================================================== */
+#v3-dock {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 46;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(165deg, rgba(11, 30, 62, 0.84), rgba(4, 13, 30, 0.92));
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(138, 245, 255, 0.30);
+  box-shadow:
+    0 24px 62px rgba(0, 0, 0, 0.68),
+    inset 0 1.5px 0 rgba(225, 250, 255, 0.28),
+    inset 0 -1px 0 rgba(52, 199, 255, 0.16);
+  transition:
+    top 0.35s ease,
+    right 0.35s ease,
+    bottom 0.35s ease;
+}
+
+#v3-dock.auto-hidden {
+  opacity: 0;
+  transform: translate(-50%, 24px) scale(0.96);
+  pointer-events: none !important;
+}
+
+/* Scene 01 Safe Dock Position: Compact Glass Strip in Open Top-Right Bokeh Above Laptop
+   (Zero overlap with Student Name, Supervisor Name, Academic Year, Smartphone, or Logo) */
+body.s01-active #v3-dock {
+  top: 96px;
+  right: 42px;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  padding: 6px 12px;
+  gap: 6px;
+}
+
+body.s01-active #v3-dock.auto-hidden {
+  opacity: 0;
+  transform: translateY(-12px) scale(0.96);
+}
+
+body.s01-active #v3-dock #v3-beat-pills {
+  display: none;
+}
+
+#v3-dock button.lg-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 9px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: rgba(16, 40, 74, 0.70);
+  border: 1px solid rgba(101, 231, 255, 0.24);
+  color: #edf8ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+#v3-dock button.lg-dock-icon {
+  padding: 9px 12px;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+}
+
+#v3-dock button.primary-btn {
+  background: linear-gradient(135deg, #8af5ff, #34c7ff);
+  color: #031120;
+  border: none;
+  font-weight: 800;
+  padding: 9px 22px;
+  min-height: 44px;
+  box-shadow: 0 0 24px rgba(54, 220, 255, 0.38);
+}
+
+#v3-dock .dock-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(142, 220, 255, 0.22);
+}
+
+/* ==========================================================================
+   CINEMATIC PROGRESS INDICATOR (20 Main Scenes vs. Active Scene Beats)
+   ========================================================================== */
+.v3-progress-cluster {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(6, 18, 38, 0.64);
+  border: 1px solid rgba(101, 231, 255, 0.18);
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.v3-progress-cluster:hover {
+  border-color: rgba(138, 245, 255, 0.45);
+  background: rgba(10, 28, 56, 0.80);
+}
+
+.v3-scene-prog-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v3-scene-badge {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cyan-bright);
+  direction: ltr;
+  white-space: nowrap;
+}
+
+.v3-scene-track {
+  width: 104px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(110, 155, 190, 0.24);
+  overflow: hidden;
+  position: relative;
+  direction: ltr;
+}
+
+.v3-scene-fill {
+  height: 100%;
+  width: 5%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #34c7ff, #8af5ff);
+  box-shadow: 0 0 12px rgba(101, 231, 255, 0.65);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v3-beat-subbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+  border-right: 1px solid rgba(142, 220, 255, 0.22);
+  direction: ltr;
+}
+
+.v3-beat-subbar:empty {
+  display: none;
+}
+
+.beat-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0 !important;
+  border-radius: 50%;
+  border: none !important;
+  background: rgba(110, 155, 190, 0.42) !important;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+}
+
+.beat-dot.active {
+  width: 18px;
+  border-radius: 999px !important;
+  background: var(--cyan-bright) !important;
+  box-shadow: 0 0 10px rgba(101, 231, 255, 0.72);
+}
+
+/* Interactive 20-Scene Quick Selector Popover */
+#v3-progress-popover {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%) translateY(10px) scale(0.96);
+  width: 480px;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(165deg, rgba(8, 22, 46, 0.94), rgba(4, 12, 28, 0.96));
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(101, 231, 255, 0.32);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  direction: rtl;
+}
+
+body.s01-active #v3-progress-popover {
+  bottom: auto;
+  top: calc(100% + 12px);
+  left: 0;
+  transform: translateY(-8px) scale(0.96);
+}
+
+#v3-progress-popover.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+body.s01-active #v3-progress-popover.open {
+  transform: translateY(0) scale(1);
+}
+
+.v3-pop-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(142, 220, 255, 0.16);
+}
+
+.v3-pop-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.v3-pop-scene {
+  padding: 7px 6px;
+  border-radius: 10px;
+  background: rgba(14, 34, 62, 0.65);
+  border: 1px solid rgba(101, 231, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.v3-pop-scene strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--cyan-bright);
+}
+
+.v3-pop-scene span {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.v3-pop-scene.current {
+  background: linear-gradient(145deg, rgba(52, 199, 255, 0.28), rgba(14, 46, 84, 0.9));
+  border-color: rgba(138, 245, 255, 0.72);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   COLLAPSIBLE LIQUID GLASS SIDEBAR WITH ANIMATED ARROW (RTL-Aware)
+   ========================================================================== */
+#v3-sidebar {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 72px;
+  padding: 12px 10px;
+  border-radius: 24px;
+  background: linear-gradient(165deg, rgba(10, 28, 58, 0.85), rgba(4, 13, 30, 0.92));
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(138, 245, 255, 0.30);
+  box-shadow:
+    0 24px 62px rgba(0, 0, 0, 0.66),
+    inset 0 1.5px 0 rgba(225, 250, 255, 0.26);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  z-index: 47;
+  transition:
+    opacity 0.32s ease,
+    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hidden in Audience Mode unless explicitly requested */
+body:not(.presenter-mode):not(.sidebar-requested) #v3-sidebar {
+  opacity: 0;
+  transform: translateY(-50%) translateX(28px);
+  pointer-events: none;
+}
+
+#v3-sidebar.expanded {
+  width: 296px;
+  padding: 14px 12px;
+}
+
+.lg-sidebar-section-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: rgba(138, 245, 255, 0.72);
+  padding: 4px 10px 0;
+  white-space: nowrap;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 0.25s ease, max-height 0.28s ease;
+}
+
+#v3-sidebar.expanded .lg-sidebar-section-label {
+  max-height: 24px;
+  opacity: 1;
+}
+
+.lg-sidebar-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: rgba(142, 220, 255, 0.16);
+}
+
+.lg-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid rgba(142, 220, 255, 0.16);
+}
+
+.lg-sidebar-brand {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cyan);
+  white-space: nowrap;
+  opacity: 0;
+  max-width: 0;
+  overflow: hidden;
+  transition: opacity 0.28s ease, max-width 0.35s ease;
+}
+
+#v3-sidebar.expanded .lg-sidebar-brand {
+  opacity: 1;
+  max-width: 170px;
+}
+
+#v3-sidebar-arrow {
+  width: 44px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  background: rgba(16, 40, 74, 0.72);
+  border: 1px solid rgba(101, 231, 255, 0.28);
+  color: var(--cyan-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#v3-sidebar-arrow svg {
+  transition: transform 0.42s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* In RTL on the right edge: collapsed arrow points left (expand inward), expanded rotates 180deg to point right */
+#v3-sidebar.expanded #v3-sidebar-arrow svg {
+  transform: rotate(180deg);
+}
+
+.lg-sidebar-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lg-sidebar-item {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  padding: 0 13px;
+  border-radius: 14px;
+  background: rgba(14, 34, 62, 0.48);
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--text-secondary);
+  text-align: right;
+  z-index: 1;
+}
+
+.lg-sidebar-ico {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--cyan-bright);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lg-sidebar-item:hover .lg-sidebar-ico,
+.lg-sidebar-item.is-active .lg-sidebar-ico {
+  transform: scale(1.1);
+}
+
+.lg-sidebar-label {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(8px);
+  max-width: 0;
+  overflow: hidden;
+  transition:
+    opacity 0.25s ease,
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    max-width 0.35s ease;
+}
+
+#v3-sidebar.expanded .lg-sidebar-label {
+  opacity: 1;
+  transform: translateX(0);
+  max-width: 215px;
+}
+
+/* Staggered label reveal in expanded state */
+#v3-sidebar.expanded .lg-sidebar-item:nth-of-type(1) .lg-sidebar-label { transition-delay: 0.04s; }
+#v3-sidebar.expanded .lg-sidebar-item:nth-of-type(2) .lg-sidebar-label { transition-delay: 0.07s; }
+#v3-sidebar.expanded .lg-sidebar-item:nth-of-type(3) .lg-sidebar-label { transition-delay: 0.10s; }
+#v3-sidebar.expanded .lg-sidebar-item:nth-of-type(4) .lg-sidebar-label { transition-delay: 0.13s; }
+#v3-sidebar.expanded .lg-sidebar-item:nth-of-type(5) .lg-sidebar-label { transition-delay: 0.16s; }
+#v3-sidebar.expanded .lg-sidebar-item:nth-of-type(6) .lg-sidebar-label { transition-delay: 0.19s; }
+#v3-sidebar.expanded .lg-sidebar-item:nth-of-type(7) .lg-sidebar-label { transition-delay: 0.22s; }
+#v3-sidebar.expanded .lg-sidebar-item:nth-of-type(8) .lg-sidebar-label { transition-delay: 0.25s; }
+#v3-sidebar.expanded .lg-sidebar-item:nth-of-type(9) .lg-sidebar-label { transition-delay: 0.28s; }
+
+/* Tooltip on hover/focus when sidebar is collapsed */
+#v3-sidebar:not(.expanded) .lg-sidebar-item::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(5, 14, 30, 0.94);
+  border: 1px solid rgba(101, 231, 255, 0.38);
+  color: #f0f9ff;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+
+#v3-sidebar:not(.expanded) .lg-sidebar-item:hover::after,
+#v3-sidebar:not(.expanded) .lg-sidebar-item:focus-visible::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Reduced Effects Safeguards */
+body.reduced-effects .lg-surface,
+body.reduced-effects #v3-dock,
+body.reduced-effects #v3-sidebar,
+body.reduced-effects #v3-progress-popover {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(6, 16, 36, 0.96) !important;
+}
